@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduTutor AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --text-primary: #f1f5f9;
+      --accent-primary: #6366f1;
+      --accent-secondary: #22d3ee;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 50%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+    }
+    
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+    
+    .chat-bubble-user {
+      background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
+      border-radius: 20px 20px 4px 20px;
+    }
+    
+    .chat-bubble-tutor {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 20px 20px 20px 4px;
+    }
+    
+    .subject-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .subject-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(99, 102, 241, 0.3);
+    }
+    
+    .subject-card.selected {
+      border-color: var(--accent-secondary);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+    }
+    
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+    
+    .quiz-option {
+      transition: all 0.2s ease;
+    }
+    
+    .quiz-option:hover:not(.disabled) {
+      background: rgba(99, 102, 241, 0.3);
+      border-color: var(--accent-primary);
+    }
+    
+    .quiz-option.correct {
+      background: rgba(34, 197, 94, 0.3) !important;
+      border-color: #22c55e !important;
+    }
+    
+    .quiz-option.incorrect {
+      background: rgba(239, 68, 68, 0.3) !important;
+      border-color: #ef4444 !important;
+    }
+    
+    .typing-indicator span {
+      animation: typing 1.4s infinite ease-in-out;
+    }
+    
+    .typing-indicator span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .typing-indicator span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-8px); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease forwards;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: rgba(30, 41, 59, 0.5);
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.5);
+      border-radius: 3px;
+    }
+    
+    .pulse-glow {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="min-h-full w-full"><!-- Header -->
+   <header class="glass-card sticky top-0 z-50 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center">
+       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+       </svg>
+      </div>
+      <div>
+       <h1 id="app-title" class="font-display font-bold text-xl text-white">EduTutor AI</h1>
+       <p id="welcome-text" class="text-xs text-slate-400">Your personal learning companion</p>
+      </div>
+     </div>
+     <nav class="flex items-center gap-2"><button onclick="showView('subjects')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-700/50" data-view="subjects"> 📚 Subjects </button> <button onclick="showView('chat')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-700/50" data-view="chat"> 💬 Chat </button> <button onclick="showView('quiz')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-700/50" data-view="quiz"> 🎯 Quiz </button> <button onclick="showView('progress')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-700/50" data-view="progress"> 📊 Progress </button>
+     </nav>
+    </div>
+   </header><!-- Main Content -->
+   <main class="max-w-6xl mx-auto px-6 py-8"><!-- Subject Selection View -->
+    <div id="subjects-view" class="view">
+     <div class="text-center mb-8">
+      <h2 class="font-display text-3xl font-bold mb-2">Choose Your Subject</h2>
+      <p class="text-slate-400">Select a subject to start learning with <span id="tutor-name-display">Professor Ada</span></p>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"><!-- Math -->
+      <div class="subject-card glass-card rounded-2xl p-6 border-2 border-transparent" data-subject="math" onclick="selectSubject('math')">
+       <div class="text-4xl mb-4">
+        🔢
+       </div>
+       <h3 class="font-display font-semibold text-lg mb-2">Mathematics</h3>
+       <p class="text-sm text-slate-400 mb-4">Algebra, Geometry, Calculus &amp; more</p>
+       <div class="flex flex-wrap gap-2"><span class="text-xs px-2 py-1 rounded-full bg-indigo-500/20 text-indigo-300">Algebra</span> <span class="text-xs px-2 py-1 rounded-full bg-indigo-500/20 text-indigo-300">Geometry</span> <span class="text-xs px-2 py-1 rounded-full bg-indigo-500/20 text-indigo-300">Calculus</span>
+       </div>
+      </div><!-- Science -->
+      <div class="subject-card glass-card rounded-2xl p-6 border-2 border-transparent" data-subject="science" onclick="selectSubject('science')">
+       <div class="text-4xl mb-4">
+        🔬
+       </div>
+       <h3 class="font-display font-semibold text-lg mb-2">Science</h3>
+       <p class="text-sm text-slate-400 mb-4">Physics, Chemistry, Biology</p>
+       <div class="flex flex-wrap gap-2"><span class="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Physics</span> <span class="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Chemistry</span> <span class="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Biology</span>
+       </div>
+      </div><!-- History -->
+      <div class="subject-card glass-card rounded-2xl p-6 border-2 border-transparent" data-subject="history" onclick="selectSubject('history')">
+       <div class="text-4xl mb-4">
+        📜
+       </div>
+       <h3 class="font-display font-semibold text-lg mb-2">History</h3>
+       <p class="text-sm text-slate-400 mb-4">World History, Civilizations</p>
+       <div class="flex flex-wrap gap-2"><span class="text-xs px-2 py-1 rounded-full bg-amber-500/20 text-amber-300">Ancient</span> <span class="text-xs px-2 py-1 rounded-full bg-amber-500/20 text-amber-300">Medieval</span> <span class="text-xs px-2 py-1 rounded-full bg-amber-500/20 text-amber-300">Modern</span>
+       </div>
+      </div><!-- Language -->
+      <div class="subject-card glass-card rounded-2xl p-6 border-2 border-transparent" data-subject="language" onclick="selectSubject('language')">
+       <div class="text-4xl mb-4">
+        📝
+       </div>
+       <h3 class="font-display font-semibold text-lg mb-2">Language Arts</h3>
+       <p class="text-sm text-slate-400 mb-4">Grammar, Writing, Literature</p>
+       <div class="flex flex-wrap gap-2"><span class="text-xs px-2 py-1 rounded-full bg-rose-500/20 text-rose-300">Grammar</span> <span class="text-xs px-2 py-1 rounded-full bg-rose-500/20 text-rose-300">Writing</span> <span class="text-xs px-2 py-1 rounded-full bg-rose-500/20 text-rose-300">Literature</span>
+       </div>
+      </div>
+     </div><!-- Topic Selection -->
+     <div id="topic-selection" class="mt-8 hidden">
+      <div class="glass-card rounded-2xl p-6">
+       <h3 class="font-display font-semibold text-lg mb-4">Select a Topic in <span id="selected-subject-name"></span></h3>
+       <div id="topics-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div><button onclick="startLearning()" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 font-semibold hover:opacity-90 transition-opacity"> Start Learning → </button>
+      </div>
+     </div>
+    </div><!-- Chat View -->
+    <div id="chat-view" class="view hidden">
+     <div class="glass-card rounded-2xl overflow-hidden h-[600px] flex flex-col"><!-- Chat Header -->
+      <div class="px-6 py-4 border-b border-slate-700/50 flex items-center justify-between">
+       <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-lg">
+         🎓
+        </div>
+        <div>
+         <h3 id="tutor-name-chat" class="font-semibold">Professor Ada</h3>
+         <p class="text-xs text-emerald-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online • <span id="current-topic-display">General</span></p>
+        </div>
+       </div><button onclick="clearChat()" class="text-sm text-slate-400 hover:text-white transition-colors"> Clear Chat </button>
+      </div><!-- Chat Messages -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-thin"><!-- Messages will be added here -->
+      </div><!-- Chat Input -->
+      <div class="p-4 border-t border-slate-700/50">
+       <div class="flex gap-3">
+        <div class="flex-1 relative"><input type="text" id="chat-input" placeholder="Ask me anything about your topic..." class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600/50 focus:border-indigo-500 focus:outline-none transition-colors" onkeypress="if(event.key === 'Enter') sendMessage()">
+        </div><button onclick="sendMessage()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 font-semibold hover:opacity-90 transition-opacity"> Send </button>
+       </div>
+       <div class="flex gap-2 mt-3"><button onclick="quickAction('explain')" class="text-xs px-3 py-1.5 rounded-full bg-slate-700/50 hover:bg-slate-600/50 transition-colors"> 💡 Explain more </button> <button onclick="quickAction('example')" class="text-xs px-3 py-1.5 rounded-full bg-slate-700/50 hover:bg-slate-600/50 transition-colors"> 📝 Give example </button> <button onclick="quickAction('quiz')" class="text-xs px-3 py-1.5 rounded-full bg-slate-700/50 hover:bg-slate-600/50 transition-colors"> 🎯 Quiz me </button> <button onclick="quickAction('simplify')" class="text-xs px-3 py-1.5 rounded-full bg-slate-700/50 hover:bg-slate-600/50 transition-colors"> 🔄 Simplify </button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Quiz View -->
+    <div id="quiz-view" class="view hidden">
+     <div class="glass-card rounded-2xl p-6"><!-- Quiz Setup -->
+      <div id="quiz-setup">
+       <div class="text-center mb-8">
+        <h2 class="font-display text-2xl font-bold mb-2">🎯 Take a Quiz</h2>
+        <p class="text-slate-400">Test your knowledge and track your progress</p>
+       </div>
+       <div class="max-w-md mx-auto space-y-6">
+        <div><label class="block text-sm font-medium mb-2">Select Subject</label> <select id="quiz-subject" class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600/50 focus:border-indigo-500 focus:outline-none" onchange="updateQuizTopics()"> <option value="math">🔢 Mathematics</option> <option value="science">🔬 Science</option> <option value="history">📜 History</option> <option value="language">📝 Language Arts</option> </select>
+        </div>
+        <div><label class="block text-sm font-medium mb-2">Select Topic</label> <select id="quiz-topic" class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600/50 focus:border-indigo-500 focus:outline-none"> </select>
+        </div>
+        <div><label class="block text-sm font-medium mb-2">Difficulty</label>
+         <div class="flex gap-3"><button onclick="setDifficulty('easy')" class="difficulty-btn flex-1 py-2 rounded-lg border border-slate-600 hover:border-emerald-500 transition-colors" data-difficulty="easy"> Easy </button> <button onclick="setDifficulty('medium')" class="difficulty-btn flex-1 py-2 rounded-lg border border-indigo-500 bg-indigo-500/20 transition-colors" data-difficulty="medium"> Medium </button> <button onclick="setDifficulty('hard')" class="difficulty-btn flex-1 py-2 rounded-lg border border-slate-600 hover:border-rose-500 transition-colors" data-difficulty="hard"> Hard </button>
+         </div>
+        </div><button onclick="startQuiz()" class="w-full py-4 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 font-semibold text-lg hover:opacity-90 transition-opacity pulse-glow"> Start Quiz 🚀 </button>
+       </div>
+      </div><!-- Quiz Active -->
+      <div id="quiz-active" class="hidden">
+       <div class="flex items-center justify-between mb-6">
+        <div><span class="text-sm text-slate-400">Question</span> <span id="question-number" class="font-display font-bold text-xl ml-2">1/5</span>
+        </div>
+        <div class="flex items-center gap-4">
+         <div class="text-sm"><span class="text-emerald-400" id="correct-count">0</span> correct
+         </div>
+         <div class="text-sm"><span class="text-rose-400" id="incorrect-count">0</span> incorrect
+         </div>
+        </div>
+       </div><!-- Progress Bar -->
+       <div class="h-2 rounded-full bg-slate-700 mb-8 overflow-hidden">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-300" style="width: 0%"></div>
+       </div><!-- Question -->
+       <div id="question-container" class="mb-8">
+        <h3 id="question-text" class="font-display text-xl font-semibold mb-6"></h3>
+        <div id="options-container" class="space-y-3"></div>
+       </div><!-- Feedback -->
+       <div id="feedback-container" class="hidden mb-6 p-4 rounded-xl">
+        <p id="feedback-text" class="font-medium"></p>
+        <p id="feedback-explanation" class="text-sm mt-2 text-slate-300"></p>
+       </div><!-- Navigation -->
+       <div class="flex gap-4"><button id="next-btn" onclick="nextQuestion()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 font-semibold hover:opacity-90 transition-opacity hidden"> Next Question → </button>
+       </div>
+      </div><!-- Quiz Results -->
+      <div id="quiz-results" class="hidden text-center">
+       <div class="text-6xl mb-4">
+        🎉
+       </div>
+       <h2 class="font-display text-2xl font-bold mb-2">Quiz Complete!</h2>
+       <div class="my-8">
+        <div class="relative inline-block">
+         <svg class="progress-ring w-32 h-32"><circle cx="64" cy="64" r="56" stroke="#1e293b" stroke-width="8" fill="none" /> <circle id="result-ring" cx="64" cy="64" r="56" stroke="url(#gradient)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" /> <defs>
+           <lineargradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#22d3ee" />
+           </lineargradient>
+          </defs>
+         </svg>
+         <div class="absolute inset-0 flex items-center justify-center"><span id="result-percentage" class="font-display text-3xl font-bold">0%</span>
+         </div>
+        </div>
+       </div>
+       <p id="result-message" class="text-lg text-slate-300 mb-6"></p>
+       <div class="flex gap-4 justify-center"><button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors"> Try Again </button> <button onclick="showView('subjects')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 font-semibold hover:opacity-90 transition-opacity"> New Topic </button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Progress View -->
+    <div id="progress-view" class="view hidden">
+     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"><!-- Stats Overview -->
+      <div class="lg:col-span-2">
+       <div class="glass-card rounded-2xl p-6 mb-6">
+        <h2 class="font-display text-xl font-bold mb-6">📊 Your Learning Journey</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+         <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-display font-bold text-indigo-400" id="stat-topics">
+           0
+          </div>
+          <div class="text-sm text-slate-400">
+           Topics Studied
+          </div>
+         </div>
+         <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-display font-bold text-cyan-400" id="stat-quizzes">
+           0
+          </div>
+          <div class="text-sm text-slate-400">
+           Quizzes Taken
+          </div>
+         </div>
+         <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-display font-bold text-emerald-400" id="stat-avg">
+           0%
+          </div>
+          <div class="text-sm text-slate-400">
+           Avg Score
+          </div>
+         </div>
+         <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-display font-bold text-amber-400" id="stat-streak">
+           0
+          </div>
+          <div class="text-sm text-slate-400">
+           Best Streak
+          </div>
+         </div>
+        </div>
+       </div><!-- Recent Activity -->
+       <div class="glass-card rounded-2xl p-6">
+        <h3 class="font-display font-semibold mb-4">📝 Recent Activity</h3>
+        <div id="activity-list" class="space-y-3">
+         <p class="text-slate-400 text-center py-8">No activity yet. Start learning to see your progress!</p>
+        </div>
+       </div>
+      </div><!-- Subject Progress -->
+      <div class="glass-card rounded-2xl p-6">
+       <h3 class="font-display font-semibold mb-4">📚 Subject Progress</h3>
+       <div class="space-y-4">
+        <div class="subject-progress" data-subject="math">
+         <div class="flex items-center justify-between mb-2"><span class="flex items-center gap-2">🔢 Math</span> <span class="text-sm text-slate-400" id="math-progress">0%</span>
+         </div>
+         <div class="h-2 rounded-full bg-slate-700 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-indigo-500 to-indigo-400 transition-all" style="width: 0%" id="math-bar"></div>
+         </div>
+        </div>
+        <div class="subject-progress" data-subject="science">
+         <div class="flex items-center justify-between mb-2"><span class="flex items-center gap-2">🔬 Science</span> <span class="text-sm text-slate-400" id="science-progress">0%</span>
+         </div>
+         <div class="h-2 rounded-full bg-slate-700 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all" style="width: 0%" id="science-bar"></div>
+         </div>
+        </div>
+        <div class="subject-progress" data-subject="history">
+         <div class="flex items-center justify-between mb-2"><span class="flex items-center gap-2">📜 History</span> <span class="text-sm text-slate-400" id="history-progress">0%</span>
+         </div>
+         <div class="h-2 rounded-full bg-slate-700 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-amber-500 to-amber-400 transition-all" style="width: 0%" id="history-bar"></div>
+         </div>
+        </div>
+        <div class="subject-progress" data-subject="language">
+         <div class="flex items-center justify-between mb-2"><span class="flex items-center gap-2">📝 Language</span> <span class="text-sm text-slate-400" id="language-progress">0%</span>
+         </div>
+         <div class="h-2 rounded-full bg-slate-700 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-rose-500 to-rose-400 transition-all" style="width: 0%" id="language-bar"></div>
+         </div>
+        </div>
+       </div><!-- Recommendations -->
+       <div class="mt-6 pt-6 border-t border-slate-700">
+        <h4 class="font-semibold mb-3">💡 Recommended Next</h4>
+        <div id="recommendations" class="space-y-2">
+         <p class="text-sm text-slate-400">Complete some quizzes to get personalized recommendations!</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+  </div>
+  <script>
+    // ============================================
+    // CONFIGURATION & STATE
+    // ============================================
+    
+    const defaultConfig = {
+      app_title: 'EduTutor AI',
+      welcome_message: 'Your personal learning companion',
+      tutor_name: 'Professor Ada',
+      bg_color: '#0f172a',
+      surface_color: '#1e293b',
+      text_color: '#f1f5f9',
+      primary_color: '#6366f1',
+      secondary_color: '#22d3ee'
+    };
+    
+    let config = { ...defaultConfig };
+    let progressData = [];
+    let currentRecordCount = 0;
+    
+    // App State
+    let appState = {
+      currentView: 'subjects',
+      selectedSubject: null,
+      selectedTopic: null,
+      chatHistory: [],
+      quizState: {
+        active: false,
+        questions: [],
+        currentQuestion: 0,
+        correct: 0,
+        incorrect: 0,
+        difficulty: 'medium'
+      }
+    };
+    
+    // Subject Data with Topics
+    const subjectData = {
+      math: {
+        name: 'Mathematics',
+        icon: '🔢',
+        topics: ['Algebra', 'Geometry', 'Calculus', 'Trigonometry', 'Statistics', 'Number Theory']
+      },
+      science: {
+        name: 'Science',
+        icon: '🔬',
+        topics: ['Physics', 'Chemistry', 'Biology', 'Astronomy', 'Earth Science', 'Environmental Science']
+      },
+      history: {
+        name: 'History',
+        icon: '📜',
+        topics: ['Ancient Civilizations', 'Medieval Era', 'Renaissance', 'Modern History', 'World Wars', 'American History']
+      },
+      language: {
+        name: 'Language Arts',
+        icon: '📝',
+        topics: ['Grammar', 'Creative Writing', 'Literature Analysis', 'Poetry', 'Vocabulary', 'Essay Writing']
+      }
+    };
+    
+    // Quiz Question Bank (Simulated - in production would come from API)
+    const quizBank = {
+      math: {
+        Algebra: [
+          { q: "What is the value of x in the equation 2x + 6 = 14?", options: ["x = 4", "x = 5", "x = 6", "x = 3"], correct: 0, explanation: "To solve 2x + 6 = 14, subtract 6 from both sides to get 2x = 8, then divide by 2 to get x = 4." },
+          { q: "Simplify: 3(x + 2) - 2x", options: ["x + 6", "5x + 6", "x + 2", "5x + 2"], correct: 0, explanation: "Distribute 3: 3x + 6 - 2x = x + 6" },
+          { q: "What is the slope of the line y = 3x - 7?", options: ["3", "-7", "7", "-3"], correct: 0, explanation: "In slope-intercept form y = mx + b, m is the slope. Here m = 3." },
+          { q: "Factor: x² - 9", options: ["(x-3)(x+3)", "(x-9)(x+1)", "(x-3)²", "(x+3)²"], correct: 0, explanation: "This is a difference of squares: a² - b² = (a-b)(a+b), so x² - 9 = (x-3)(x+3)" },
+          { q: "Solve: |x - 5| = 3", options: ["x = 2 or x = 8", "x = 2", "x = 8", "x = -2 or x = -8"], correct: 0, explanation: "Absolute value equations have two solutions: x - 5 = 3 gives x = 8, and x - 5 = -3 gives x = 2" }
+        ],
+        Geometry: [
+          { q: "What is the sum of angles in a triangle?", options: ["180°", "360°", "90°", "270°"], correct: 0, explanation: "The sum of all interior angles in any triangle is always 180 degrees." },
+          { q: "A circle has radius 7. What is its diameter?", options: ["14", "7", "21", "49"], correct: 0, explanation: "Diameter = 2 × radius = 2 × 7 = 14" },
+          { q: "What is the area of a rectangle with length 8 and width 5?", options: ["40", "26", "13", "80"], correct: 0, explanation: "Area of rectangle = length × width = 8 × 5 = 40" },
+          { q: "How many sides does a hexagon have?", options: ["6", "5", "7", "8"], correct: 0, explanation: "A hexagon has 6 sides. 'Hex' means six in Greek." },
+          { q: "What is the Pythagorean theorem?", options: ["a² + b² = c²", "a + b = c", "a × b = c", "a² - b² = c²"], correct: 0, explanation: "The Pythagorean theorem states that in a right triangle, a² + b² = c², where c is the hypotenuse." }
+        ],
+        Calculus: [
+          { q: "What is the derivative of x²?", options: ["2x", "x", "2x²", "x³"], correct: 0, explanation: "Using the power rule: d/dx(xⁿ) = nxⁿ⁻¹, so d/dx(x²) = 2x" },
+          { q: "What is the integral of 2x?", options: ["x² + C", "2x² + C", "x + C", "2 + C"], correct: 0, explanation: "The integral of 2x is x² + C (constant of integration)" },
+          { q: "What is lim(x→0) sin(x)/x?", options: ["1", "0", "∞", "undefined"], correct: 0, explanation: "This is a famous limit that equals 1, often proven using L'Hôpital's rule or geometric arguments." },
+          { q: "The derivative of a constant is:", options: ["0", "1", "the constant", "undefined"], correct: 0, explanation: "The derivative of any constant is 0 because constants don't change." },
+          { q: "What does the second derivative tell us?", options: ["Concavity", "Slope", "Area", "Volume"], correct: 0, explanation: "The second derivative tells us about the concavity of a function - whether it curves up or down." }
+        ]
+      },
+      science: {
+        Physics: [
+          { q: "What is the unit of force?", options: ["Newton", "Joule", "Watt", "Pascal"], correct: 0, explanation: "Force is measured in Newtons (N). 1 Newton = 1 kg·m/s²" },
+          { q: "What is Newton's Second Law?", options: ["F = ma", "E = mc²", "F = mv", "a = v/t"], correct: 0, explanation: "Newton's Second Law states that Force equals mass times acceleration (F = ma)." },
+          { q: "What is the speed of light?", options: ["3 × 10⁸ m/s", "3 × 10⁶ m/s", "3 × 10¹⁰ m/s", "3 × 10⁴ m/s"], correct: 0, explanation: "The speed of light in vacuum is approximately 3 × 10⁸ meters per second." },
+          { q: "What type of energy is stored in a compressed spring?", options: ["Potential energy", "Kinetic energy", "Thermal energy", "Nuclear energy"], correct: 0, explanation: "A compressed spring stores elastic potential energy." },
+          { q: "What is the acceleration due to gravity on Earth?", options: ["9.8 m/s²", "10.8 m/s²", "8.8 m/s²", "11.8 m/s²"], correct: 0, explanation: "The acceleration due to gravity on Earth is approximately 9.8 m/s²." }
+        ],
+        Chemistry: [
+          { q: "What is the atomic number of Carbon?", options: ["6", "12", "8", "14"], correct: 0, explanation: "Carbon has atomic number 6, meaning it has 6 protons in its nucleus." },
+          { q: "What is H₂O commonly known as?", options: ["Water", "Hydrogen peroxide", "Heavy water", "Hydroxide"], correct: 0, explanation: "H₂O is the chemical formula for water - 2 hydrogen atoms and 1 oxygen atom." },
+          { q: "What is the pH of a neutral solution?", options: ["7", "0", "14", "1"], correct: 0, explanation: "A neutral solution has a pH of 7. Below 7 is acidic, above 7 is basic." },
+          { q: "What type of bond shares electrons?", options: ["Covalent", "Ionic", "Metallic", "Hydrogen"], correct: 0, explanation: "Covalent bonds involve the sharing of electrons between atoms." },
+          { q: "What is the most abundant gas in Earth's atmosphere?", options: ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], correct: 0, explanation: "Nitrogen makes up about 78% of Earth's atmosphere." }
+        ],
+        Biology: [
+          { q: "What is the powerhouse of the cell?", options: ["Mitochondria", "Nucleus", "Ribosome", "Golgi apparatus"], correct: 0, explanation: "Mitochondria are called the powerhouse because they produce ATP, the cell's energy currency." },
+          { q: "What is DNA's shape called?", options: ["Double helix", "Single strand", "Triple helix", "Circular"], correct: 0, explanation: "DNA has a double helix structure, discovered by Watson and Crick." },
+          { q: "How many chromosomes do humans have?", options: ["46", "23", "44", "48"], correct: 0, explanation: "Humans have 46 chromosomes (23 pairs) in most cells." },
+          { q: "What process do plants use to make food?", options: ["Photosynthesis", "Respiration", "Fermentation", "Digestion"], correct: 0, explanation: "Photosynthesis converts light energy, CO₂, and water into glucose and oxygen." },
+          { q: "What is the basic unit of life?", options: ["Cell", "Atom", "Molecule", "Organ"], correct: 0, explanation: "The cell is the basic structural and functional unit of all living organisms." }
+        ]
+      },
+      history: {
+        'Ancient Civilizations': [
+          { q: "Where were the pyramids of Giza built?", options: ["Egypt", "Mexico", "Peru", "Iraq"], correct: 0, explanation: "The Great Pyramids of Giza were built in ancient Egypt around 2560 BCE." },
+          { q: "Who was the first Roman Emperor?", options: ["Augustus", "Julius Caesar", "Nero", "Constantine"], correct: 0, explanation: "Augustus (Octavian) became the first Roman Emperor in 27 BCE." },
+          { q: "What ancient civilization built Machu Picchu?", options: ["Inca", "Maya", "Aztec", "Olmec"], correct: 0, explanation: "Machu Picchu was built by the Inca civilization in the 15th century." },
+          { q: "What writing system did ancient Mesopotamia use?", options: ["Cuneiform", "Hieroglyphics", "Alphabet", "Sanskrit"], correct: 0, explanation: "Cuneiform was one of the earliest writing systems, used in ancient Mesopotamia." },
+          { q: "Which philosopher taught Alexander the Great?", options: ["Aristotle", "Plato", "Socrates", "Pythagoras"], correct: 0, explanation: "Aristotle was the tutor of Alexander the Great." }
+        ],
+        'Medieval Era': [
+          { q: "When did the Medieval period roughly begin?", options: ["5th century", "1st century", "10th century", "15th century"], correct: 0, explanation: "The Medieval period began around the 5th century with the fall of the Western Roman Empire." },
+          { q: "What was the Black Death?", options: ["A plague pandemic", "A war", "A famine", "An earthquake"], correct: 0, explanation: "The Black Death was a devastating plague pandemic that killed millions in the 14th century." },
+          { q: "What were the Crusades?", options: ["Religious wars", "Trade routes", "Scientific expeditions", "Art movements"], correct: 0, explanation: "The Crusades were a series of religious wars sanctioned by the Latin Church." },
+          { q: "What document limited the English king's power in 1215?", options: ["Magna Carta", "Constitution", "Bill of Rights", "Declaration"], correct: 0, explanation: "The Magna Carta, signed in 1215, limited the power of the English monarchy." },
+          { q: "What was feudalism?", options: ["A social system", "A religion", "A type of warfare", "An art style"], correct: 0, explanation: "Feudalism was a medieval social system based on land ownership and obligations." }
+        ]
+      },
+      language: {
+        Grammar: [
+          { q: "What is a noun?", options: ["A person, place, or thing", "An action word", "A describing word", "A connecting word"], correct: 0, explanation: "A noun is a word that represents a person, place, thing, or idea." },
+          { q: "What is the past tense of 'run'?", options: ["Ran", "Runned", "Running", "Runs"], correct: 0, explanation: "'Run' is an irregular verb. Its past tense is 'ran'." },
+          { q: "Which is a conjunction?", options: ["And", "Quickly", "Beautiful", "House"], correct: 0, explanation: "Conjunctions like 'and', 'but', 'or' connect words or clauses." },
+          { q: "What type of sentence asks a question?", options: ["Interrogative", "Declarative", "Exclamatory", "Imperative"], correct: 0, explanation: "An interrogative sentence asks a question and ends with a question mark." },
+          { q: "What is a pronoun?", options: ["A word that replaces a noun", "An action word", "A describing word", "A place name"], correct: 0, explanation: "Pronouns like 'he', 'she', 'it', 'they' replace nouns to avoid repetition." }
+        ],
+        'Creative Writing': [
+          { q: "What is a metaphor?", options: ["A direct comparison", "A sound word", "Exaggeration", "Repetition"], correct: 0, explanation: "A metaphor is a figure of speech that directly compares two things without using 'like' or 'as'." },
+          { q: "What is the climax of a story?", options: ["The turning point", "The beginning", "The end", "The setting"], correct: 0, explanation: "The climax is the most intense, exciting, or important point in a story." },
+          { q: "What is alliteration?", options: ["Repetition of initial sounds", "Rhyming words", "Opposite meanings", "Exaggeration"], correct: 0, explanation: "Alliteration is the repetition of the same sound at the beginning of nearby words." },
+          { q: "What is the setting of a story?", options: ["Time and place", "Main character", "Problem", "Solution"], correct: 0, explanation: "The setting refers to where and when a story takes place." },
+          { q: "What is a protagonist?", options: ["Main character", "Villain", "Narrator", "Setting"], correct: 0, explanation: "The protagonist is the main character in a story, often the hero." }
+        ]
+      }
+    };
+    
+    // Tutor Knowledge Base (Simulated responses)
+    const tutorKnowledge = {
+      math: {
+        greeting: "Hello! I'm excited to help you with Mathematics. Whether it's algebra, geometry, or calculus, I'll break down each concept step by step. What would you like to learn today?",
+        topics: {
+          Algebra: "Algebra is the branch of mathematics that uses letters (variables) to represent numbers. Let me explain the key concepts:\n\n**1. Variables & Expressions**\nVariables like x, y are placeholders for unknown values.\nExample: In 2x + 3, x is the variable.\n\n**2. Solving Equations**\nTo solve equations, isolate the variable.\nExample: 2x + 4 = 10\n→ 2x = 6\n→ x = 3\n\n**3. Key Rules**\n• Whatever you do to one side, do to the other\n• Combine like terms\n• Use inverse operations",
+          Geometry: "Geometry is all about shapes, sizes, and spatial relationships! Here's a breakdown:\n\n**Basic Shapes:**\n• Circle: All points equal distance from center\n• Triangle: 3 sides, angles sum to 180°\n• Rectangle: 4 right angles, opposite sides equal\n\n**Key Formulas:**\n• Area of rectangle = length × width\n• Area of circle = πr²\n• Pythagorean theorem: a² + b² = c²",
+          Calculus: "Calculus is the mathematics of change and motion. Two main branches:\n\n**Differential Calculus:**\nStudies rates of change (derivatives)\n• Derivative of xⁿ = nxⁿ⁻¹\n• Example: d/dx(x³) = 3x²\n\n**Integral Calculus:**\nFinds areas and accumulations\n• Integral reverses differentiation\n• ∫xⁿdx = xⁿ⁺¹/(n+1) + C"
+        }
+      },
+      science: {
+        greeting: "Welcome to Science! From the atoms that make up everything to the stars in the sky, science helps us understand our universe. What area interests you?",
+        topics: {
+          Physics: "Physics studies matter, energy, and their interactions!\n\n**Newton's Laws of Motion:**\n1. Objects stay at rest/motion unless acted upon\n2. F = ma (Force = mass × acceleration)\n3. Every action has an equal opposite reaction\n\n**Key Concepts:**\n• Energy cannot be created or destroyed\n• Speed = distance/time\n• Work = force × distance",
+          Chemistry: "Chemistry is the study of matter and its transformations!\n\n**The Atom:**\n• Protons (+) and neutrons in nucleus\n• Electrons (-) orbit the nucleus\n• Atomic number = number of protons\n\n**Chemical Bonds:**\n• Ionic: Transfer of electrons\n• Covalent: Sharing of electrons\n\n**States of Matter:**\nSolid → Liquid → Gas (add energy)",
+          Biology: "Biology is the study of life!\n\n**Cell Theory:**\n• All living things are made of cells\n• Cells are the basic unit of life\n• Cells come from existing cells\n\n**Key Organelles:**\n• Nucleus: Control center (DNA)\n• Mitochondria: Energy production\n• Ribosomes: Protein synthesis"
+        }
+      },
+      history: {
+        greeting: "History helps us understand how we got here! From ancient civilizations to modern times, let's explore the past together. What period interests you?",
+        topics: {
+          'Ancient Civilizations': "Ancient civilizations laid the foundation for modern society!\n\n**Major Civilizations:**\n• Mesopotamia (3500 BCE): First writing (cuneiform)\n• Egypt (3100 BCE): Pyramids, hieroglyphics\n• Greece (800 BCE): Democracy, philosophy\n• Rome (753 BCE): Law, engineering\n\n**Key Innovations:**\n• Writing systems\n• Agriculture\n• Architecture\n• Government systems",
+          'Medieval Era': "The Medieval period (5th-15th century) shaped Europe!\n\n**Key Features:**\n• Feudalism: Social hierarchy based on land\n• Crusades: Religious wars (1095-1291)\n• Black Death: Killed 1/3 of Europe\n\n**Important Developments:**\n• Castle architecture\n• Knights and chivalry\n• Rise of universities\n• Magna Carta (1215)"
+        }
+      },
+      language: {
+        greeting: "Language Arts opens doors to expression and understanding! Whether it's grammar, writing, or literature, I'm here to help you become a better communicator.",
+        topics: {
+          Grammar: "Grammar is the structure of language!\n\n**Parts of Speech:**\n• Nouns: People, places, things\n• Verbs: Action words\n• Adjectives: Describe nouns\n• Adverbs: Describe verbs\n\n**Sentence Structure:**\n• Subject + Verb + Object\n• Example: 'The cat (S) chased (V) the mouse (O)'\n\n**Common Rules:**\n• Subject-verb agreement\n• Proper punctuation\n• Correct tense usage",
+          'Creative Writing': "Creative writing brings ideas to life!\n\n**Story Elements:**\n• Setting: Where and when\n• Characters: Who\n• Plot: What happens\n• Conflict: The problem\n• Resolution: The solution\n\n**Literary Devices:**\n• Metaphor: Direct comparison\n• Simile: Comparison using 'like/as'\n• Personification: Human traits to objects"
+        }
+      }
+    };
+    
+    // ============================================
+    // SDK INITIALIZATION
+    // ============================================
+    
+    // Data Handler for progress persistence
+    const dataHandler = {
+      onDataChanged(data) {
+        progressData = data;
+        currentRecordCount = data.length;
+        updateProgressUI(data);
+      }
+    };
+    
+    // Initialize SDKs
+    async function initializeApp() {
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+      
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...defaultConfig, ...newConfig };
+            applyConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.bg_color || defaultConfig.bg_color,
+                set: (v) => window.elementSdk.setConfig({ bg_color: v })
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (v) => window.elementSdk.setConfig({ surface_color: v })
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (v) => window.elementSdk.setConfig({ text_color: v })
+              },
+              {
+                get: () => cfg.primary_color || defaultConfig.primary_color,
+                set: (v) => window.elementSdk.setConfig({ primary_color: v })
+              },
+              {
+                get: () => cfg.secondary_color || defaultConfig.secondary_color,
+                set: (v) => window.elementSdk.setConfig({ secondary_color: v })
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['app_title', cfg.app_title || defaultConfig.app_title],
+            ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message],
+            ['tutor_name', cfg.tutor_name || defaultConfig.tutor_name]
+          ])
+        });
+        
+        config = { ...defaultConfig, ...window.elementSdk.config };
+      }
+      
+      applyConfig();
+      updateQuizTopics();
+      addWelcomeMessage();
+    }
+    
+    // Apply configuration to UI
+    function applyConfig() {
+      const title = config.app_title || defaultConfig.app_title;
+      const welcome = config.welcome_message || defaultConfig.welcome_message;
+      const tutor = config.tutor_name || defaultConfig.tutor_name;
+      
+      document.getElementById('app-title').textContent = title;
+      document.getElementById('welcome-text').textContent = welcome;
+      document.getElementById('tutor-name-display').textContent = tutor;
+      document.getElementById('tutor-name-chat').textContent = tutor;
+      
+      // Apply colors
+      document.documentElement.style.setProperty('--bg-primary', config.bg_color || defaultConfig.bg_color);
+      document.documentElement.style.setProperty('--bg-secondary', config.surface_color || defaultConfig.surface_color);
+      document.documentElement.style.setProperty('--text-primary', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--accent-primary', config.primary_color || defaultConfig.primary_color);
+      document.documentElement.style.setProperty('--accent-secondary', config.secondary_color || defaultConfig.secondary_color);
+    }
+    
+    // ============================================
+    // VIEW MANAGEMENT
+    // ============================================
+    
+    function showView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`${viewName}-view`).classList.remove('hidden');
+      
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-500/30');
+        if (btn.dataset.view === viewName) {
+          btn.classList.add('bg-indigo-500/30');
+        }
+      });
+      
+      appState.currentView = viewName;
+      
+      if (viewName === 'progress') {
+        updateProgressUI(progressData);
+      }
+    }
+    
+    // ============================================
+    // SUBJECT & TOPIC SELECTION
+    // ============================================
+    
+    function selectSubject(subject) {
+      document.querySelectorAll('.subject-card').forEach(card => {
+        card.classList.remove('selected');
+        if (card.dataset.subject === subject) {
+          card.classList.add('selected');
+        }
+      });
+      
+      appState.selectedSubject = subject;
+      const subjectInfo = subjectData[subject];
+      
+      document.getElementById('selected-subject-name').textContent = subjectInfo.name;
+      
+      const topicsContainer = document.getElementById('topics-container');
+      topicsContainer.innerHTML = subjectInfo.topics.map(topic => `
+        <button 
+          onclick="selectTopic('${topic}')"
+          class="topic-btn px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600/50 hover:border-indigo-500 transition-all text-left"
+          data-topic="${topic}"
+        >
+          ${topic}
+        </button>
+      `).join('');
+      
+      document.getElementById('topic-selection').classList.remove('hidden');
+    }
+    
+    function selectTopic(topic) {
+      document.querySelectorAll('.topic-btn').forEach(btn => {
+        btn.classList.remove('border-cyan-400', 'bg-cyan-500/20');
+        if (btn.dataset.topic === topic) {
+          btn.classList.add('border-cyan-400', 'bg-cyan-500/20');
+        }
+      });
+      appState.selectedTopic = topic;
+    }
+    
+    function startLearning() {
+      if (!appState.selectedSubject || !appState.selectedTopic) {
+        showToast('Please select a subject and topic first!', 'warning');
+        return;
+      }
+      
+      document.getElementById('current-topic-display').textContent = 
+        `${subjectData[appState.selectedSubject].name} - ${appState.selectedTopic}`;
+      
+      // Add topic introduction to chat
+      addTutorMessage(getTutorResponse('introduction'));
+      
+      // Record topic study
+      saveProgress('topic', appState.selectedSubject, appState.selectedTopic);
+      
+      showView('chat');
+    }
+    
+    // ============================================
+    // CHAT FUNCTIONALITY
+    // ============================================
+    
+    function addWelcomeMessage() {
+      const tutorName = config.tutor_name || defaultConfig.tutor_name;
+      const messages = document.getElementById('chat-messages');
+      messages.innerHTML = `
+        <div class="flex gap-3 fade-in">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-sm flex-shrink-0">
+            🎓
+          </div>
+          <div class="chat-bubble-tutor px-4 py-3 max-w-[80%]">
+            <p>Hello! I'm ${tutorName}, your personal AI tutor. 👋</p>
+            <p class="mt-2">Select a subject from the Subjects tab to begin learning. I'll help you understand concepts step by step, provide examples, and quiz you to test your knowledge!</p>
+          </div>
+        </div>
+      `;
+    }
+    
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      addUserMessage(message);
+      input.value = '';
+      
+      // Show typing indicator
+      showTypingIndicator();
+      
+      // Simulate AI response delay
+      setTimeout(() => {
+        hideTypingIndicator();
+        const response = getTutorResponse(message);
+        addTutorMessage(response);
+      }, 1000 + Math.random() * 1000);
+    }
+    
+    function addUserMessage(text) {
+      const messages = document.getElementById('chat-messages');
+      const messageEl = document.createElement('div');
+      messageEl.className = 'flex gap-3 justify-end fade-in';
+      messageEl.innerHTML = `
+        <div class="chat-bubble-user px-4 py-3 max-w-[80%]">
+          <p>${escapeHtml(text)}</p>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center text-sm flex-shrink-0">
+          👤
+        </div>
+      `;
+      messages.appendChild(messageEl);
+      messages.scrollTop = messages.scrollHeight;
+      
+      appState.chatHistory.push({ role: 'user', content: text });
+    }
+    
+    function addTutorMessage(text) {
+      const messages = document.getElementById('chat-messages');
+      const messageEl = document.createElement('div');
+      messageEl.className = 'flex gap-3 fade-in';
+      messageEl.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-sm flex-shrink-0">
+          🎓
+        </div>
+        <div class="chat-bubble-tutor px-4 py-3 max-w-[80%]">
+          <div class="prose prose-invert prose-sm">${formatMessage(text)}</div>
+        </div>
+      `;
+      messages.appendChild(messageEl);
+      messages.scrollTop = messages.scrollHeight;
+      
+      appState.chatHistory.push({ role: 'tutor', content: text });
+    }
+    
+    function showTypingIndicator() {
+      const messages = document.getElementById('chat-messages');
+      const indicator = document.createElement('div');
+      indicator.id = 'typing-indicator';
+      indicator.className = 'flex gap-3 fade-in';
+      indicator.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-sm flex-shrink-0">
+          🎓
+        </div>
+        <div class="chat-bubble-tutor px-4 py-3">
+          <div class="typing-indicator flex gap-1">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          </div>
+        </div>
+      `;
+      messages.appendChild(indicator);
+      messages.scrollTop = messages.scrollHeight;
+    }
+    
+    function hideTypingIndicator() {
+      const indicator = document.getElementById('typing-indicator');
+      if (indicator) indicator.remove();
+    }
+    
+    function getTutorResponse(query) {
+      const subject = appState.selectedSubject;
+      const topic = appState.selectedTopic;
+      const tutorName = config.tutor_name || defaultConfig.tutor_name;
+      const lowerQuery = query.toLowerCase();
+      
+      // Introduction request
+      if (query === 'introduction' && subject && topic) {
+        const knowledge = tutorKnowledge[subject];
+        if (knowledge && knowledge.topics[topic]) {
+          return `Great choice! Let's dive into **${topic}** in ${subjectData[subject].name}.\n\n${knowledge.topics[topic]}\n\nFeel free to ask me any questions, request examples, or when you're ready, say "quiz me" to test your knowledge! 📚`;
+        }
+        return `Let's explore **${topic}** together! Ask me anything about this topic, and I'll explain it step by step. When you're ready, you can also take a quiz to test your understanding!`;
+      }
+      
+      // Quiz request
+      if (lowerQuery.includes('quiz') || lowerQuery.includes('test')) {
+        return `Great idea! Testing yourself is one of the best ways to learn. 🎯\n\nClick the **Quiz** tab above or say "start quiz" to begin a quiz on ${topic || 'your selected topic'}.\n\nI'll give you questions and provide feedback on your answers!`;
+      }
+      
+      // Example request
+      if (lowerQuery.includes('example')) {
+        return getExampleResponse(subject, topic);
+      }
+      
+      // Explanation request
+      if (lowerQuery.includes('explain') || lowerQuery.includes('what is') || lowerQuery.includes('how')) {
+        return getExplanationResponse(subject, topic, query);
+      }
+      
+      // Help or guidance
+      if (lowerQuery.includes('help') || lowerQuery.includes('stuck')) {
+        return `No worries! I'm here to help. 😊\n\nHere's what we can do:\n\n1. **Ask Questions** - Ask me anything about ${topic || 'your topic'}\n2. **Get Examples** - Say "give me an example"\n3. **Take a Quiz** - Say "quiz me" to test yourself\n4. **Simplify** - Say "explain it simpler" if something's confusing\n\nWhat would you like to try?`;
+      }
+      
+      // Default encouraging response
+      const responses = [
+        `That's a great question about ${topic || 'this topic'}! Let me explain...\n\nIn ${topic || 'this area'}, the key concept is understanding the fundamentals first. Would you like me to break it down step by step, or would you prefer an example?`,
+        `Excellent curiosity! 🌟 ${topic || 'This topic'} can seem complex at first, but let's simplify it together.\n\nThe main idea is to approach it systematically. Would you like me to explain the theory or show you a practical example?`,
+        `I love that you're diving deep into ${topic || 'this subject'}! Here's a helpful way to think about it...\n\nRemember, learning takes time, and you're doing great by asking questions! What specific part would you like me to focus on?`
+      ];
+      
+      return responses[Math.floor(Math.random() * responses.length)];
+    }
+    
+    function getExampleResponse(subject, topic) {
+      const examples = {
+        math: {
+          Algebra: "**Example: Solving a Linear Equation**\n\nProblem: Solve 3x + 7 = 22\n\n**Step 1:** Subtract 7 from both sides\n3x + 7 - 7 = 22 - 7\n3x = 15\n\n**Step 2:** Divide both sides by 3\n3x ÷ 3 = 15 ÷ 3\nx = 5\n\n**Check:** 3(5) + 7 = 15 + 7 = 22 ✓\n\nWould you like to try a similar problem?",
+          Geometry: "**Example: Finding Area of a Triangle**\n\nProblem: Find the area of a triangle with base 8 cm and height 6 cm.\n\n**Formula:** Area = ½ × base × height\n\n**Solution:**\nArea = ½ × 8 × 6\nArea = ½ × 48\nArea = 24 cm²\n\nWant me to show another geometry example?",
+          Calculus: "**Example: Finding a Derivative**\n\nProblem: Find d/dx(x³ + 2x²)\n\n**Using Power Rule:** d/dx(xⁿ) = nxⁿ⁻¹\n\n**Solution:**\nd/dx(x³) = 3x²\nd/dx(2x²) = 4x\n\n**Answer:** 3x² + 4x\n\nShall I show the integral too?"
+        },
+        science: {
+          Physics: "**Example: Calculating Force**\n\nProblem: A 10 kg object accelerates at 5 m/s². What force is applied?\n\n**Formula:** F = ma\n\n**Solution:**\nF = 10 kg × 5 m/s²\nF = 50 N (Newtons)\n\n**Interpretation:** A force of 50 Newtons pushes the object.\n\nWant to try another physics problem?"
+        }
+      };
+      
+      if (examples[subject] && examples[subject][topic]) {
+        return examples[subject][topic];
+      }
+      
+      return `Here's a practical example for ${topic || 'this topic'}:\n\nImagine you're working on a real-world problem. The key is to:\n\n1. **Identify** what you know\n2. **Determine** what you need to find\n3. **Apply** the relevant formula or method\n4. **Check** your answer makes sense\n\nWould you like me to create a specific example for you?`;
+    }
+    
+    function getExplanationResponse(subject, topic, query) {
+      const knowledge = tutorKnowledge[subject];
+      if (knowledge && knowledge.topics[topic]) {
+        return knowledge.topics[topic] + "\n\nWould you like me to go deeper into any specific part?";
+      }
+      
+      return `Let me explain this step by step:\n\n**${topic || 'This concept'}** is fundamental to understanding ${subjectData[subject]?.name || 'this subject'}.\n\nThe key points are:\n1. Start with the basics\n2. Build on each concept\n3. Practice with examples\n\nWhat specific aspect would you like me to explain further?`;
+    }
+    
+    function quickAction(action) {
+      const actions = {
+        explain: "Can you explain that in more detail?",
+        example: "Can you give me an example?",
+        quiz: "Quiz me on this topic!",
+        simplify: "Can you explain it in simpler terms?"
+      };
+      
+      document.getElementById('chat-input').value = actions[action];
+      sendMessage();
+    }
+    
+    function clearChat() {
+      appState.chatHistory = [];
+      addWelcomeMessage();
+    }
+    
+    // ============================================
+    // QUIZ FUNCTIONALITY
+    // ============================================
+    
+    function updateQuizTopics() {
+      const subject = document.getElementById('quiz-subject').value;
+      const topicSelect = document.getElementById('quiz-topic');
+      const topics = subjectData[subject].topics;
+      
+      topicSelect.innerHTML = topics.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+    
+    function setDifficulty(level) {
+      appState.quizState.difficulty = level;
+      document.querySelectorAll('.difficulty-btn').forEach(btn => {
+        btn.classList.remove('border-emerald-500', 'border-indigo-500', 'border-rose-500', 'bg-emerald-500/20', 'bg-indigo-500/20', 'bg-rose-500/20');
+        btn.classList.add('border-slate-600');
+        
+        if (btn.dataset.difficulty === level) {
+          const colors = { easy: 'emerald', medium: 'indigo', hard: 'rose' };
+          btn.classList.remove('border-slate-600');
+          btn.classList.add(`border-${colors[level]}-500`, `bg-${colors[level]}-500/20`);
+        }
+      });
+    }
+    
+    function startQuiz() {
+      const subject = document.getElementById('quiz-subject').value;
+      const topic = document.getElementById('quiz-topic').value;
+      
+      // Get questions for this subject/topic
+      let questions = [];
+      if (quizBank[subject] && quizBank[subject][topic]) {
+        questions = [...quizBank[subject][topic]];
+      } else {
+        // Use first available topic's questions
+        const firstTopic = Object.keys(quizBank[subject] || {})[0];
+        if (firstTopic) {
+          questions = [...quizBank[subject][firstTopic]];
+        }
+      }
+      
+      if (questions.length === 0) {
+        showToast('No quiz questions available for this topic yet!', 'warning');
+        return;
+      }
+      
+      // Shuffle and limit questions
+      questions = shuffleArray(questions).slice(0, 5);
+      
+      appState.quizState = {
+        active: true,
+        questions: questions,
+        currentQuestion: 0,
+        correct: 0,
+        incorrect: 0,
+        difficulty: appState.quizState.difficulty,
+        subject: subject,
+        topic: topic
+      };
+      
+      document.getElementById('quiz-setup').classList.add('hidden');
+      document.getElementById('quiz-active').classList.remove('hidden');
+      document.getElementById('quiz-results').classList.add('hidden');
+      
+      displayQuestion();
+    }
+    
+    function displayQuestion() {
+      const state = appState.quizState;
+      const question = state.questions[state.currentQuestion];
+      
+      document.getElementById('question-number').textContent = `${state.currentQuestion + 1}/${state.questions.length}`;
+      document.getElementById('correct-count').textContent = state.correct;
+      document.getElementById('incorrect-count').textContent = state.incorrect;
+      document.getElementById('quiz-progress-bar').style.width = `${(state.currentQuestion / state.questions.length) * 100}%`;
+      
+      document.getElementById('question-text').textContent = question.q;
+      
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = question.options.map((opt, i) => `
+        <button 
+          onclick="selectAnswer(${i})"
+          class="quiz-option w-full p-4 rounded-xl bg-slate-800/50 border border-slate-600/50 text-left hover:border-indigo-500 transition-all"
+          data-index="${i}"
+        >
+          <span class="inline-block w-8 h-8 rounded-full bg-slate-700 text-center leading-8 mr-3">${String.fromCharCode(65 + i)}</span>
+          ${opt}
+        </button>
+      `).join('');
+      
+      document.getElementById('feedback-container').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+    }
+    
+    function selectAnswer(index) {
+      const state = appState.quizState;
+      const question = state.questions[state.currentQuestion];
+      const isCorrect = index === question.correct;
+      
+      // Disable all options
+      document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+        btn.classList.add('disabled');
+        btn.onclick = null;
+        
+        if (i === question.correct) {
+          btn.classList.add('correct');
+        } else if (i === index && !isCorrect) {
+          btn.classList.add('incorrect');
+        }
+      });
+      
+      // Update score
+      if (isCorrect) {
+        state.correct++;
+      } else {
+        state.incorrect++;
+      }
+      
+      // Show feedback
+      const feedbackContainer = document.getElementById('feedback-container');
+      const feedbackText = document.getElementById('feedback-text');
+      const feedbackExplanation = document.getElementById('feedback-explanation');
+      
+      feedbackContainer.classList.remove('hidden', 'bg-emerald-500/20', 'bg-rose-500/20');
+      
+      if (isCorrect) {
+        feedbackContainer.classList.add('bg-emerald-500/20');
+        feedbackText.textContent = '🎉 Correct! Great job!';
+      } else {
+        feedbackContainer.classList.add('bg-rose-500/20');
+        feedbackText.textContent = '❌ Not quite. Let me explain:';
+      }
+      
+      feedbackExplanation.textContent = question.explanation;
+      
+      // Show next button
+      document.getElementById('next-btn').classList.remove('hidden');
+      
+      // Update counters
+      document.getElementById('correct-count').textContent = state.correct;
+      document.getElementById('incorrect-count').textContent = state.incorrect;
+    }
+    
+    function nextQuestion() {
+      const state = appState.quizState;
+      state.currentQuestion++;
+      
+      if (state.currentQuestion >= state.questions.length) {
+        showQuizResults();
+      } else {
+        displayQuestion();
+      }
+    }
+    
+    function showQuizResults() {
+      const state = appState.quizState;
+      const percentage = Math.round((state.correct / state.questions.length) * 100);
+      
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-results').classList.remove('hidden');
+      
+      // Animate progress ring
+      const ring = document.getElementById('result-ring');
+      const circumference = 2 * Math.PI * 56;
+      const offset = circumference - (percentage / 100) * circumference;
+      
+      setTimeout(() => {
+        ring.style.strokeDashoffset = offset;
+      }, 100);
+      
+      document.getElementById('result-percentage').textContent = `${percentage}%`;
+      
+      // Result message
+      let message = '';
+      if (percentage >= 80) {
+        message = "Excellent work! You've mastered this topic! 🌟";
+      } else if (percentage >= 60) {
+        message = "Good job! Keep practicing to improve! 📚";
+      } else {
+        message = "Keep learning! Review the topic and try again! 💪";
+      }
+      document.getElementById('result-message').textContent = message;
+      
+      // Save quiz result
+      saveProgress('quiz', state.subject, state.topic, state.correct, state.questions.length);
+    }
+    
+    function restartQuiz() {
+      document.getElementById('quiz-results').classList.add('hidden');
+      document.getElementById('quiz-setup').classList.remove('hidden');
+      
+      appState.quizState = {
+        ...appState.quizState,
+        active: false,
+        questions: [],
+        currentQuestion: 0,
+        correct: 0,
+        incorrect: 0
+      };
+    }
+    
+    // ============================================
+    // PROGRESS TRACKING
+    // ============================================
+    
+    async function saveProgress(type, subject, topic, score = 0, total = 0) {
+      if (!window.dataSdk) return;
+      
+      if (currentRecordCount >= 999) {
+        showToast('Progress storage limit reached!', 'warning');
+        return;
+      }
+      
+      const record = {
+        type: type,
+        subject: subject,
+        topic: topic,
+        score: score,
+        total: total,
+        timestamp: new Date().toISOString(),
+        completed: true
+      };
+      
+      const result = await window.dataSdk.create(record);
+      if (!result.isOk) {
+        console.error('Failed to save progress');
+      }
+    }
+    
+    function updateProgressUI(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('stat-topics').textContent = '0';
+        document.getElementById('stat-quizzes').textContent = '0';
+        document.getElementById('stat-avg').textContent = '0%';
+        document.getElementById('stat-streak').textContent = '0';
+        return;
+      }
+      
+      // Calculate stats
+      const topics = data.filter(d => d.type === 'topic');
+      const quizzes = data.filter(d => d.type === 'quiz');
+      
+      const uniqueTopics = new Set(topics.map(t => `${t.subject}-${t.topic}`)).size;
+      const avgScore = quizzes.length > 0 
+        ? Math.round(quizzes.reduce((acc, q) => acc + (q.score / q.total * 100), 0) / quizzes.length)
+        : 0;
+      
+      // Calculate best streak (consecutive correct answers)
+      let bestStreak = 0;
+      let currentStreak = 0;
+      quizzes.forEach(q => {
+        if ((q.score / q.total) >= 0.8) {
+          currentStreak++;
+          bestStreak = Math.max(bestStreak, currentStreak);
+        } else {
+          currentStreak = 0;
+        }
+      });
+      
+      document.getElementById('stat-topics').textContent = uniqueTopics;
+      document.getElementById('stat-quizzes').textContent = quizzes.length;
+      document.getElementById('stat-avg').textContent = `${avgScore}%`;
+      document.getElementById('stat-streak').textContent = bestStreak;
+      
+      // Update activity list
+      const activityList = document.getElementById('activity-list');
+      const recentActivity = data.slice(-5).reverse();
+      
+      if (recentActivity.length > 0) {
+        activityList.innerHTML = recentActivity.map(item => {
+          const icon = item.type === 'quiz' ? '🎯' : '📖';
+          const date = new Date(item.timestamp).toLocaleDateString();
+          const detail = item.type === 'quiz' 
+            ? `${item.score}/${item.total} (${Math.round(item.score/item.total*100)}%)`
+            : 'Studied';
+          
+          return `
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-800/30">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">${icon}</span>
+                <div>
+                  <p class="font-medium text-sm">${item.topic}</p>
+                  <p class="text-xs text-slate-400">${subjectData[item.subject]?.name || item.subject}</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-medium">${detail}</p>
+                <p class="text-xs text-slate-400">${date}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      // Update subject progress bars
+      ['math', 'science', 'history', 'language'].forEach(subject => {
+        const subjectQuizzes = quizzes.filter(q => q.subject === subject);
+        const progress = subjectQuizzes.length > 0
+          ? Math.round(subjectQuizzes.reduce((acc, q) => acc + (q.score / q.total * 100), 0) / subjectQuizzes.length)
+          : 0;
+        
+        const progressEl = document.getElementById(`${subject}-progress`);
+        const barEl = document.getElementById(`${subject}-bar`);
+        
+        if (progressEl) progressEl.textContent = `${progress}%`;
+        if (barEl) barEl.style.width = `${progress}%`;
+      });
+      
+      // Update recommendations
+      updateRecommendations(data);
+    }
+    
+    function updateRecommendations(data) {
+      const recommendations = document.getElementById('recommendations');
+      const quizzes = data.filter(d => d.type === 'quiz');
+      
+      if (quizzes.length === 0) {
+        recommendations.innerHTML = '<p class="text-sm text-slate-400">Complete some quizzes to get personalized recommendations!</p>';
+        return;
+      }
+      
+      // Find weak areas
+      const subjectScores = {};
+      quizzes.forEach(q => {
+        if (!subjectScores[q.subject]) {
+          subjectScores[q.subject] = { total: 0, count: 0 };
+        }
+        subjectScores[q.subject].total += (q.score / q.total) * 100;
+        subjectScores[q.subject].count++;
+      });
+      
+      const weakest = Object.entries(subjectScores)
+        .map(([subject, data]) => ({ subject, avg: data.total / data.count }))
+        .sort((a, b) => a.avg - b.avg)[0];
+      
+      if (weakest) {
+        recommendations.innerHTML = `
+          <button onclick="selectSubject('${weakest.subject}'); showView('subjects');" class="w-full p-3 rounded-lg bg-indigo-500/20 border border-indigo-500/50 text-left hover:bg-indigo-500/30 transition-colors">
+            <p class="font-medium">${subjectData[weakest.subject].icon} Practice ${subjectData[weakest.subject].name}</p>
+            <p class="text-xs text-slate-400">Current average: ${Math.round(weakest.avg)}%</p>
+          </button>
+        `;
+      }
+    }
+    
+    // ============================================
+    // UTILITY FUNCTIONS
+    // ============================================
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function formatMessage(text) {
+      // Convert markdown-like syntax to HTML
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>')
+        .replace(/•/g, '&bull;');
+    }
+    
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+    
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const colors = {
+        info: 'bg-indigo-500',
+        success: 'bg-emerald-500',
+        warning: 'bg-amber-500',
+        error: 'bg-rose-500'
+      };
+      
+      toast.className = `${colors[type]} px-4 py-3 rounded-lg shadow-lg fade-in flex items-center gap-2`;
+      toast.innerHTML = `
+        <span>${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+    
+    // ============================================
+    // INITIALIZE APPLICATION
+    // ============================================
+    
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cc9680060b33bbc',t:'MTc3MDg3MTIwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
